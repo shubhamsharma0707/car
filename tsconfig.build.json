@@ -1,0 +1,30 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ES2022",
+    "moduleResolution": "bundler",
+    "outDir": "./dist",
+    "rootDir": "./src",
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "exactOptionalPropertyTypes": true,
+    "isolatedModules": true,
+    "rewriteRelativeImportExtensions": true,
+    "allowImportingTsExtensions": true,
+    "skipLibCheck": true,
+    "sourceMap": false
+  },
+  "include": [
+    "src/math/**/*.ts",
+    "src/core/**/*.ts",
+    "src/surface/**/*.ts",
+    "src/rigid_body/**/*.ts",
+    "src/suspension/**/*.ts",
+    "src/tyre/**/*.ts",
+    "src/aero/**/*.ts",
+    "src/powertrain/**/*.ts",
+    "src/brakes/**/*.ts",
+    "src/telemetry/**/*.ts",
+    "src/simulation.ts"
+  ]
+}

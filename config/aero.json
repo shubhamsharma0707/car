@@ -1,0 +1,7 @@
+{
+  "pressurePa": 101325,
+  "temperatureK": 288.15,
+  "gasConstantJkgK": 287.05,
+  "cd": 0.32,
+  "frontalAreaM2": 2.2
+}

@@ -1,0 +1,11 @@
+{
+  "defaultSurfaceId": "dry_asphalt",
+  "surfaces": {
+    "dry_asphalt": {
+      "id": "dry_asphalt",
+      "peakMu": 0.95,
+      "rollingResistanceCrr": 0.012,
+      "notes": "Placeholder surface table for Step 1; full surface physics added in Step 4."
+    }
+  }
+}

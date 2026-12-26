@@ -1,0 +1,52 @@
+{
+  "layout": "RWD",
+  "awdFrontTorqueSplit": 0.4,
+  "engine": {
+    "idleRpm": 850,
+    "redlineRpm": 6800,
+    "stallRpm": 380,
+    "inertiaKgM2": 0.15,
+    "peakTorqueNm": 260,
+    "peakTorqueRpm": 4500,
+    "torqueCurve": [
+      [0, 0.0],
+      [600, 0.45],
+      [1000, 0.58],
+      [1500, 0.68],
+      [2000, 0.77],
+      [3000, 0.90],
+      [4000, 0.98],
+      [4500, 1.00],
+      [5000, 0.97],
+      [5500, 0.91],
+      [6000, 0.83],
+      [6500, 0.74],
+      [6800, 0.67],
+      [7200, 0.0]
+    ],
+    "engineBrakeTorqueAtRedlineNm": 55,
+    "idleControllerGainNmPerRpm": 0.25,
+    "maxIdleTorqueNm": 70,
+    "revLimiterBandRpm": 180
+  },
+  "clutch": {
+    "maxTorqueCapacityNm": 420,
+    "engageRatePerS": 8.0
+  },
+  "gearbox": {
+    "mode": "auto",
+    "forwardRatios": [3.6, 2.2, 1.5, 1.15, 0.9],
+    "reverseRatio": 3.4,
+    "finalDrive": 3.7,
+    "efficiency": 0.85,
+    "shiftTimeS": 0.18,
+    "autoUpshiftRpm": 6350,
+    "autoDownshiftRpm": 2600
+  },
+  "differential": {
+    "type": "open",
+    "lsdLockTorqueNmPerRadS": 18,
+    "lsdMaxLockTorqueNm": 260,
+    "lockedGainNmPerRadS": 800
+  }
+}

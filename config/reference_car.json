@@ -1,0 +1,80 @@
+{
+  "id": "reference_compact_rwd_sedan",
+  "notes": "Starting estimates from CAR_PHYSICS_BRAIN.md sections 2, 4, and 5. Not measured data of a specific real car.",
+  "mass": {
+    "totalMassKg": 1200,
+    "unsprungMassPerWheelKg": 40,
+    "sprungMassKg": 1040,
+    "inertiaPitchIxxKgM2": 1800,
+    "inertiaYawIyyKgM2": 2000,
+    "inertiaRollIzzKgM2": 600,
+    "targetTotalComHeightM": 0.50
+  },
+  "geometry": {
+    "wheelbaseM": 2.6,
+    "trackFrontM": 1.6,
+    "trackRearM": 1.6,
+    "frontWeightSplit": 0.5,
+    "wheelRadiusM": 0.33,
+    "wheelWidthM": 0.215,
+    "wheelInertiaKgM2": 1.2,
+    "chassisHalfExtentsM": {
+      "x": 0.88,
+      "y": 0.62,
+      "z": 2.15
+    },
+    "chassisBoxOffsetY": 0.24,
+    "floorpanHalfLengthM": 1.3,
+    "approachAngleDeg": 14,
+    "departureAngleDeg": 15
+  },
+  "suspension": {
+    "mountHeightAboveSprungComM": 0.089,
+    "freeLengthM": 0.37287,
+    "minLengthM": 0.20,
+    "maxLengthM": 0.42,
+    "springRateNm": 35000,
+    "bumpDampingNsM": 2700,
+    "reboundDampingNsM": 4500,
+    "bumpStopStartCompressionM": 0.145,
+    "bumpStopRateNm": 180000,
+    "bumpStopQuadraticRateNm2": 4000000,
+    "bumpStopDampingNsM": 4000,
+    "droopStopRateNm": 120000,
+    "droopStopDampingNsM": 3000,
+    "frontArbRateNm": 18000,
+    "rearArbRateNm": 12000,
+    "contactRaysPerWheel": 7,
+    "contactHalfArcDeg": 45,
+    "includeAnalyticalTangentRay": true,
+    "verticalTyreSpringNm": 200000,
+    "verticalTyreDampingNsM": 400,
+    "tyreSidewallHeightM": 0.11,
+    "rimSpringNm": 1500000,
+    "rimDampingNsM": 5000
+  },
+  "steering": {
+    "maxRoadWheelSteerDeg": 35.0,
+    "steerRateDegPerS": 120.0,
+    "rackRatio": 15.0,
+    "ackermannEnabled": true
+  },
+  "alignment": {
+    "front": {
+      "staticCamberDeg": -0.8,
+      "camberGainDegPerM": -18.0,
+      "staticToeDeg": 0.05,
+      "bumpToeDegPerM": 1.2,
+      "staticCasterDeg": 4.5,
+      "casterGainDegPerM": 5.0
+    },
+    "rear": {
+      "staticCamberDeg": -1.2,
+      "camberGainDegPerM": -14.0,
+      "staticToeDeg": 0.12,
+      "bumpToeDegPerM": 1.5,
+      "staticCasterDeg": 0.0,
+      "casterGainDegPerM": 0.0
+    }
+  }
+}

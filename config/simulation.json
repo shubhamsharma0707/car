@@ -1,0 +1,9 @@
+{
+  "fixedHz": 1000,
+  "maxFrameDtS": 0.05,
+  "gravityMs2": 9.81,
+  "telemetryHz": 100,
+  "chassisContactStiffnessNm": 250000,
+  "chassisContactHuntCrossleyAlpha": 0.6,
+  "chassisContactFriction": 0.0
+}

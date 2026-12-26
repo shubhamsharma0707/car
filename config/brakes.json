@@ -1,0 +1,39 @@
+{
+  "maxTotalBrakeTorqueNm": 5800,
+  "frontBias": 0.65,
+  "handbrakeRearTorqueNm": 2200,
+  "staticHoldEnterSpeedMs": 0.15,
+  "staticHoldExitSpeedMs": 0.35,
+  "disc": {
+    "massKgPerDisc": 7.0,
+    "specificHeatJkgK": 500,
+    "ambientTempC": 25,
+    "coolingBaseWK": 18,
+    "coolingSpeedCoeffWKPerMs": 4.2,
+    "fadeStartTempC": 420,
+    "fadeFullTempC": 720,
+    "minFadeFactor": 0.35
+  },
+  "abs": {
+    "enabled": true,
+    "targetSlipRatio": -0.11,
+    "releaseSlipRatio": -0.16,
+    "minSpeedMs": 2.0,
+    "releaseRatePerS": 18.0,
+    "reapplyRatePerS": 12.0
+  },
+  "tc": {
+    "enabled": true,
+    "targetSlipRatio": 0.14,
+    "minSpeedMs": 1.0,
+    "gain": 4.5
+  },
+  "esc": {
+    "enabled": true,
+    "understeerGradientK": 0.0025,
+    "yawErrorDeadbandRadS": 0.06,
+    "yawGainNmPerRadS": 2600,
+    "maxBrakeFraction": 0.65,
+    "minSpeedMs": 5.0
+  }
+}

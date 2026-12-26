@@ -1,0 +1,74 @@
+[
+  {
+    "id": "01_static_rest",
+    "label": "01 Static Rest",
+    "file": "01_static_rest.json",
+    "description": "Equilibrium check on flat ground (5 s). Expected ~2943 N/wheel, zero jitter."
+  },
+  {
+    "id": "02_drop_025m",
+    "label": "02 Drop 0.25 m",
+    "file": "02_drop_025m.json",
+    "description": "Free fall from 0.25 m above equilibrium at full droop; monotonic energy loss on landing."
+  },
+  {
+    "id": "03_drop_080m",
+    "label": "03 Drop 0.80 m (Bump Stop)",
+    "file": "03_drop_080m.json",
+    "description": "Heavy 0.80 m drop engaging progressive bump stop and briefly touching chassis floorpan box."
+  },
+  {
+    "id": "04_roll_arb",
+    "label": "04 Roll & ARB",
+    "file": "04_roll_arb.json",
+    "description": "Pure roll impulse lifting left wheels airborne and transferring load via front/rear ARBs."
+  },
+  {
+    "id": "05_kerb_strike_left",
+    "label": "05 Kerb Strike (Step Box)",
+    "file": "05_kerb_strike_left.json",
+    "description": "Real rigid step geometry: x=[0.2, 2.0] m, z=[2.0, 3.0] m, h=0.08 m at 14.4 km/h."
+  },
+  {
+    "id": "06a_bump_5kmh",
+    "label": "06 Speed Breaker 5 km/h",
+    "file": "06a_bump_5kmh.json",
+    "description": "Cosine bump z=[4.0, 5.0] m, L=1.0 m, H=0.10 m at 5 km/h. Peak=1.22 g (susp-only 1.22 g)."
+  },
+  {
+    "id": "06b_bump_9kmh",
+    "label": "06 Speed Breaker 9 km/h",
+    "file": "06b_bump_9kmh.json",
+    "description": "Cosine bump z=[4.0, 5.0] m, L=1.0 m, H=0.10 m at 9 km/h. Peak=1.41 g (susp-only 1.41 g)."
+  },
+  {
+    "id": "06c_bump_20kmh",
+    "label": "06 Speed Breaker 20 km/h",
+    "file": "06c_bump_20kmh.json",
+    "description": "Cosine bump z=[4.0, 5.0] m, L=1.0 m, H=0.10 m at 20 km/h. Peak=1.99 g (susp-only 1.99 g)."
+  },
+  {
+    "id": "06d_bump_36kmh",
+    "label": "06 Speed Breaker 36 km/h",
+    "file": "06d_bump_36kmh.json",
+    "description": "Cosine bump z=[4.0, 5.0] m, L=1.0 m, H=0.10 m at 36 km/h. Peak=2.77 g (susp-only 2.77 g)."
+  },
+  {
+    "id": "07_slope_10pct",
+    "label": "07 Slope 10% (no tyres)",
+    "file": "07_slope_10pct.json",
+    "description": "Constant 10% grade without tyres/brakes; slides downhill at exact g·sin(θ)."
+  },
+  {
+    "id": "08_overturned",
+    "label": "08 Overturned",
+    "file": "08_overturned.json",
+    "description": "Upside-down drop with full throttle/brake/steer; rests on roof with zero wheel contact."
+  },
+  {
+    "id": "09_airborne_momentum",
+    "label": "09 Airborne Momentum",
+    "file": "09_airborne_momentum.json",
+    "description": "Zero-g tumble with compressed asymmetric wheels; verifies linear & angular momentum conservation."
+  }
+]
