@@ -30,7 +30,7 @@ export function createInitialPowertrainState(cfg: PowertrainConfig, startGear = 
     shifting: false,
     shiftTimerS: 0,
     pendingGear: startGear,
-    clutchEngagement: 1,
+    clutchEngagement: cfg.gearbox.mode === 'auto' ? 0 : 1,
     engineTorqueNm: 0,
     clutchTorqueNm: 0,
     revLimiterActive: false,

@@ -70,8 +70,8 @@ Live drive controls: `W/S` or `↑/↓` throttle/brake, `A/D` or `←/→` steer
 - `npm test`: **41 / 41 passed** (21 Step 1, 14 Step 2, 6 Step 3)
 - Step 1 highlights: static `2943.0 N/wheel` (neutral/no-pt), `0.25 m` drop monotonic energy loss (`8693 -> 6323 J`), `0.80 m` Hunt-Crossley drop `8.35 g` (`29,099 N` floorpan, `7,924 N` bump stop), speed breaker `5/9/20/36 km/h` = `1.22 / 1.41 / 1.99 / 2.77 g` (`0 N` chassis scrape), rigid kerb `minFL_nz = -0.450` (`4.000 -> 3.772 m/s`), `10%` slope no-tyres `0.976 m/s` (exact theory).
 - Section 14 (`npm run section14`, exact Section 2 specs, no secret tuning):
-  - `[FAIL]` 1. Static load per wheel (Gear 1, no brake): `2972.1 / 2972.1 / 2915.5 / 2915.5 N` (target `~2940 N`)
-  - `[PASS]` 2. 0–100 km/h: `9.36 s` (target `7–10 s`)
+  - `[PASS]` 1. Static load per wheel (Gear 1, auto standstill clutch): `2943.0 / 2943.0 / 2943.0 / 2943.0 N` (target `~2940 N`)
+  - `[PASS]` 2. 0–100 km/h: `9.37 s` (target `7–10 s`)
   - `[PASS]` 3. 100–0 km/h w/ ABS: `42.73 m`, `3.10 s`, disc peak `61 °C` (target `37–45 m`)
   - `[PASS]` 4. Steady cornering: `curv=0.892 g`, `v·r/g=0.906 g`, `sens=0.936 g`, `lim=0.936 g` (target `0.85–1.0 g & <= lim`)
   - `[PASS]` 5. Top speed (still air): `217.5 km/h`, gear 5, `6009 rpm` (target `190–220 km/h`)
@@ -81,7 +81,7 @@ Live drive controls: `W/S` or `↑/↓` throttle/brake, `A/D` or `←/→` steer
 
 ## Known failing test
 
-- **Section 14 #1 (`Static load per wheel`)** fails when spawned in Gear 1 (auto mode) with no brake: `createInitialPowertrainState` initializes `clutchEngagement = 1`, so during the `~0.12 s` ramp down to `0`, idle engine torque nudges the car to `0.096 m/s`, creating a `0.009°` nose-down shift (`2972.1 / 2915.5 N`). In Neutral (`initialGear: 0`), loads are exact: `2943.0 / 2943.0 / 2943.0 / 2943.0 N`.
+- None. (Auto-mode standstill clutch now initializes to `0` at standstill and `1` on rolling spawn; Section 14 #1 passes at `2943.0 N/wheel`.)
 
 ## Open issues & notes
 
@@ -94,8 +94,7 @@ Live drive controls: `W/S` or `↑/↓` throttle/brake, `A/D` or `←/→` steer
 
 ## Next tasks
 
-1. Fix auto-mode standstill clutch initialization (`clutchEngagement = 0` at standstill with no throttle) so Section 14 #1 passes in Gear 1 as well.
-2. **Step 4:** Multi-surface grip table (dry/wet asphalt, gravel, mud, snow, ice), ISO 8608 road roughness, wind/gusts/lift/downforce/slipstream, and standing water/aquaplaning.
+1. **Step 4:** Multi-surface grip table (dry/wet asphalt, gravel, mud, snow, ice), ISO 8608 road roughness, wind/gusts/lift/downforce/slipstream, and standing water/aquaplaning.
 3. **Step 5:** Tyre temperature, pressure, wear, flat spots, punctures/blowouts.
 4. **Step 6:** Convex collisions / Rapier, damage, passengers/luggage/roof load/trailer.
 5. **Step 7:** Web Worker physics separation, sound, haptics, camera feel.

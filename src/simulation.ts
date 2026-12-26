@@ -252,7 +252,7 @@ export class Step1Simulation {
     if (this.powertrainConfig) {
       const startGear = opts.initialGear ?? 1;
       this.powertrainState = createInitialPowertrainState(this.powertrainConfig, startGear);
-      // Match engine rpm to initial rolling speed when moving
+      // Match engine rpm & clutch to initial rolling speed when moving
       if (Math.abs(vFwd) > 2 && startGear >= 1) {
         const ratio =
           (this.powertrainConfig.gearbox.forwardRatios[startGear - 1] ?? 1) *
@@ -263,6 +263,7 @@ export class Step1Simulation {
         );
         this.powertrainState.engineOmegaRadS = estOmega;
         this.powertrainState.engineRpm = (estOmega * 30) / Math.PI;
+        this.powertrainState.clutchEngagement = 1;
       }
     }
     if (this.brakesConfig) {
