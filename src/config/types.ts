@@ -206,8 +206,14 @@ export interface CarConfig {
 
 export interface SurfaceEntryConfig {
   id: string;
+  label?: string;
   peakMu: number;
   rollingResistanceCrr: number;
+  waterDrainageMacrotexture?: number;
+  speedGripDecayPerMs?: number;
+  largeSlipGripBonus?: number;
+  ploughingDragCoeff?: number;
+  defaultWaterDepthM?: number;
   notes?: string;
 }
 

@@ -3,9 +3,99 @@
   "surfaces": {
     "dry_asphalt": {
       "id": "dry_asphalt",
+      "label": "Dry Asphalt",
       "peakMu": 0.95,
       "rollingResistanceCrr": 0.012,
-      "notes": "Placeholder surface table for Step 1; full surface physics added in Step 4."
+      "waterDrainageMacrotexture": 1.0,
+      "speedGripDecayPerMs": 0.0,
+      "largeSlipGripBonus": 0.0,
+      "ploughingDragCoeff": 0.0,
+      "defaultWaterDepthM": 0.0,
+      "notes": "Baseline reference surface (CAR_PHYSICS_BRAIN.md Section 10)."
+    },
+    "wet_asphalt": {
+      "id": "wet_asphalt",
+      "label": "Wet Asphalt",
+      "peakMu": 0.62,
+      "rollingResistanceCrr": 0.014,
+      "waterDrainageMacrotexture": 0.7,
+      "speedGripDecayPerMs": 0.004,
+      "largeSlipGripBonus": 0.0,
+      "ploughingDragCoeff": 0.0,
+      "defaultWaterDepthM": 0.002,
+      "notes": "Grip falls with speed and standing water."
+    },
+    "gravel": {
+      "id": "gravel",
+      "label": "Gravel",
+      "peakMu": 0.55,
+      "rollingResistanceCrr": 0.032,
+      "waterDrainageMacrotexture": 0.9,
+      "speedGripDecayPerMs": 0.0,
+      "largeSlipGripBonus": 0.18,
+      "ploughingDragCoeff": 0.008,
+      "defaultWaterDepthM": 0.0,
+      "notes": "Grip builds at large slip; material piles ahead."
+    },
+    "mud": {
+      "id": "mud",
+      "label": "Mud",
+      "peakMu": 0.35,
+      "rollingResistanceCrr": 0.085,
+      "waterDrainageMacrotexture": 0.2,
+      "speedGripDecayPerMs": 0.002,
+      "largeSlipGripBonus": 0.12,
+      "ploughingDragCoeff": 0.02,
+      "defaultWaterDepthM": 0.004,
+      "notes": "High rolling drag and sink/ploughing resistance."
+    },
+    "loose_snow": {
+      "id": "loose_snow",
+      "label": "Loose Snow",
+      "peakMu": 0.28,
+      "rollingResistanceCrr": 0.055,
+      "waterDrainageMacrotexture": 0.5,
+      "speedGripDecayPerMs": 0.0,
+      "largeSlipGripBonus": 0.16,
+      "ploughingDragCoeff": 0.012,
+      "defaultWaterDepthM": 0.0,
+      "notes": "Ploughing helps braking at large slip."
+    },
+    "ice": {
+      "id": "ice",
+      "label": "Ice",
+      "peakMu": 0.12,
+      "rollingResistanceCrr": 0.008,
+      "waterDrainageMacrotexture": 0.0,
+      "speedGripDecayPerMs": 0.0,
+      "largeSlipGripBonus": 0.0,
+      "ploughingDragCoeff": 0.0,
+      "defaultWaterDepthM": 0.0,
+      "notes": "Very low friction near 0 C with water film."
+    },
+    "painted_line_wet": {
+      "id": "painted_line_wet",
+      "label": "Wet Painted Line",
+      "peakMu": 0.32,
+      "rollingResistanceCrr": 0.012,
+      "waterDrainageMacrotexture": 0.1,
+      "speedGripDecayPerMs": 0.005,
+      "largeSlipGripBonus": 0.0,
+      "ploughingDragCoeff": 0.0,
+      "defaultWaterDepthM": 0.001,
+      "notes": "Slippery when wet."
+    },
+    "oil": {
+      "id": "oil",
+      "label": "Oil Patch",
+      "peakMu": 0.18,
+      "rollingResistanceCrr": 0.012,
+      "waterDrainageMacrotexture": 0.0,
+      "speedGripDecayPerMs": 0.0,
+      "largeSlipGripBonus": 0.0,
+      "ploughingDragCoeff": 0.0,
+      "defaultWaterDepthM": 0.0,
+      "notes": "Localized contamination patch."
     }
   }
 }

@@ -78,6 +78,10 @@ export interface TyreEvalInput {
   camberRad: number;       // Wheel camber (negative = top leans toward car center)
   side: 'left' | 'right';
   surfaceMu: number;
+  surfaceRollingResistanceCrr?: number;
+  surfaceSpeedGripDecayPerMs?: number;
+  surfaceLargeSlipGripBonus?: number;
+  surfacePloughingDragCoeff?: number;
   prevSlipRatioLag: number;
   prevSlipAngleLag: number;
   dt: number;
@@ -162,8 +166,20 @@ export function evaluateTyreForces(input: TyreEvalInput, cfg: TyreConfig): TyreE
     input.dt,
   );
 
+  // Surface speed-sensitivity (e.g. wet asphalt falls with speed) & large-slip bonus (gravel/snow)
+  let adjSurfaceMu = input.surfaceMu;
+  const speedDecay = input.surfaceSpeedGripDecayPerMs ?? 0;
+  if (speedDecay > 0) {
+    adjSurfaceMu *= Math.max(0.35, 1 - speedDecay * Math.abs(input.vxMs));
+  }
+  const largeSlipBonus = input.surfaceLargeSlipGripBonus ?? 0;
+  if (largeSlipBonus > 0) {
+    const slipMag = Math.hypot(kappaLag, Math.tan(alphaLag));
+    adjSurfaceMu *= 1 + largeSlipBonus * Math.min(1, slipMag / 0.35);
+  }
+
   // Load-sensitive peak mu
-  const muEff = effectiveMu(fz, cfg, input.surfaceMu);
+  const muEff = effectiveMu(fz, cfg, adjSurfaceMu);
   const dMax = muEff * fz;
 
   // Pure Magic Formula forces (lateral opposes vy)
@@ -200,7 +216,10 @@ export function evaluateTyreForces(input: TyreEvalInput, cfg: TyreConfig): TyreE
   const overturningMomentNm = fz * cfg.overturningMomentGainM * (sideSign * input.camberRad);
 
   // Rolling resistance rises with speed; smooth tanh transition near zero speed prevents chatter
-  const crr = cfg.rollingResistance.crr0 + cfg.rollingResistance.crrSpeedSqCoeff * input.vxMs * input.vxMs;
+  const baseCrr = input.surfaceRollingResistanceCrr ?? cfg.rollingResistance.crr0;
+  const ploughCoeff = input.surfacePloughingDragCoeff ?? 0;
+  const ploughExtra = ploughCoeff > 0 ? ploughCoeff * Math.min(1, Math.hypot(kappaLag, Math.tan(alphaLag))) : 0;
+  const crr = baseCrr + ploughExtra + cfg.rollingResistance.crrSpeedSqCoeff * input.vxMs * input.vxMs;
   const rrSign = Math.tanh(input.vxMs / 0.25);
   const rollingResistanceN = -crr * fz * rrSign;
 

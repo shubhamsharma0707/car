@@ -519,8 +519,8 @@ export class Step1Simulation {
         const vx = dotVec3(vPatch, tFwd);
         const vy = dotVec3(vPatch, tLeft);
 
-        const surfaceMu =
-          this.surfacesConfig?.surfaces[w.surfaceId]?.peakMu ?? tyreCfg.basePeakMu;
+        const surfaceEntry = this.surfacesConfig?.surfaces[w.surfaceId];
+        const surfaceMu = surfaceEntry?.peakMu ?? tyreCfg.basePeakMu;
 
         if (holding && w.grounded && w.normalForceN > 0) {
           w.omegaRadS = 0;
@@ -550,6 +550,11 @@ export class Step1Simulation {
             camberRad: w.camberRad,
             side: g.side,
             surfaceMu,
+            surfaceRollingResistanceCrr:
+              surfaceEntry?.rollingResistanceCrr ?? tyreCfg.rollingResistance.crr0,
+            surfaceSpeedGripDecayPerMs: surfaceEntry?.speedGripDecayPerMs ?? 0,
+            surfaceLargeSlipGripBonus: surfaceEntry?.largeSlipGripBonus ?? 0,
+            surfacePloughingDragCoeff: surfaceEntry?.ploughingDragCoeff ?? 0,
             prevSlipRatioLag: w.slipRatioLag,
             prevSlipAngleLag: w.slipAngleLagRad,
             dt: this.dt,

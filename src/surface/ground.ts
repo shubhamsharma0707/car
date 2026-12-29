@@ -451,6 +451,76 @@ export function createKerbGround(opts: {
   return new SteppedKerbGround(opts);
 }
 
+export interface SurfaceZone {
+  xMin: number;
+  xMax: number;
+  zMin: number;
+  zMax: number;
+  surfaceId: string;
+  waterDepthM?: number;
+}
+
+/**
+ * Wraps any GroundProvider with rectangular per-(x, z) surface & standing-water zones.
+ * Later zones in the array take precedence. Each wheel samples its own contact point,
+ * so split-grip and single-wheel puddle/aquaplaning emerge automatically.
+ */
+export class SurfaceZoneGround implements GroundProvider {
+  readonly base: GroundProvider;
+  readonly zones: readonly SurfaceZone[];
+
+  constructor(base: GroundProvider, zones: readonly SurfaceZone[]) {
+    this.base = base;
+    this.zones = zones;
+  }
+
+  private lookupZone(x: number, z: number): SurfaceZone | undefined {
+    for (let i = this.zones.length - 1; i >= 0; i--) {
+      const zn = this.zones[i]!;
+      if (x >= zn.xMin && x <= zn.xMax && z >= zn.zMin && z <= zn.zMax) {
+        return zn;
+      }
+    }
+    return undefined;
+  }
+
+  surfaceIdAt(x: number, z: number, fallback: string): string {
+    return this.lookupZone(x, z)?.surfaceId ?? fallback;
+  }
+
+  waterDepthAt(x: number, z: number): number | undefined {
+    return this.lookupZone(x, z)?.waterDepthM;
+  }
+
+  heightAt(x: number, z: number): number {
+    return this.base.heightAt(x, z);
+  }
+
+  raycast(origin: Vec3, direction: Vec3, maxDistance: number): GroundHit {
+    const hit = this.base.raycast(origin, direction, maxDistance);
+    if (!hit.hit) return hit;
+    const zn = this.lookupZone(hit.point.x, hit.point.z);
+    if (!zn) return hit;
+    return { ...hit, surfaceId: zn.surfaceId };
+  }
+
+  discContact(
+    hubWorld: Vec3,
+    leftAxis: Vec3,
+    upAxis: Vec3,
+    forwardAxis: Vec3,
+    radiusM: number,
+    halfWidthM: number,
+  ): WheelDiscContact | null {
+    if (!this.base.discContact) return null;
+    const c = this.base.discContact(hubWorld, leftAxis, upAxis, forwardAxis, radiusM, halfWidthM);
+    if (!c || !c.grounded) return c;
+    const zn = this.lookupZone(c.contactPoint.x, c.contactPoint.z);
+    if (!zn) return c;
+    return { ...c, surfaceId: zn.surfaceId };
+  }
+}
+
 /** Flat ground with a smooth cosine speed breaker spanning all x between zStart and zEnd. */
 export function createSpeedBreakerGround(opts: {
   zStart: number;
