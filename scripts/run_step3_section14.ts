@@ -25,17 +25,35 @@ async function main(): Promise<void> {
 
   const results: Array<{ test: string; target: string; actual: string; pass: boolean }> = [];
 
-  // 1. Static load per wheel (~2940 N)
+  // 1a. Static load per wheel (in Gear 1, auto mode, brake held)
   {
     const sim = makeSim();
+    sim.spawn({ initialGear: 1 });
+    sim.setInput({ brake: 1, throttle: 0 });
     sim.runForSeconds(3.0);
     const f = sim.captureTelemetry();
     const loads = WHEEL_IDS.map((id) => f.wheels[id].normalForceN);
     const ok = loads.every((n) => Math.abs(n - 2940) < 30);
     results.push({
-      test: '1. Static load per wheel',
+      test: '1a. Static load (G1+brk)',
       target: '~2940 N',
-      actual: `${loads.map((n) => n.toFixed(1)).join(' / ')} N`,
+      actual: `${loads.map((n) => n.toFixed(1)).join(' / ')} N (vz=${f.velocity.z.toExponential(1)}, hold=${sim.staticHoldActive})`,
+      pass: ok,
+    });
+  }
+
+  // 1b. Static load per wheel (in Neutral, no brake)
+  {
+    const sim = makeSim();
+    sim.spawn({ initialGear: 0 });
+    sim.runForSeconds(3.0);
+    const f = sim.captureTelemetry();
+    const loads = WHEEL_IDS.map((id) => f.wheels[id].normalForceN);
+    const ok = loads.every((n) => Math.abs(n - 2940) < 30);
+    results.push({
+      test: '1b. Static load (Neutral)',
+      target: '~2940 N',
+      actual: `${loads.map((n) => n.toFixed(1)).join(' / ')} N (vz=${f.velocity.z.toExponential(1)}, pitch=${f.pitchDeg.toFixed(3)}°)`,
       pass: ok,
     });
   }
