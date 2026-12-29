@@ -3,5 +3,18 @@
   "temperatureK": 288.15,
   "gasConstantJkgK": 287.05,
   "cd": 0.32,
-  "frontalAreaM2": 2.2
+  "frontalAreaM2": 2.2,
+  "sideAreaM2": 4.2,
+  "sideForceCoeff": 0.85,
+  "clFront": 0.0,
+  "clRear": 0.0,
+  "centreOfPressureBodyM": { "x": 0.0, "y": 0.2, "z": 0.35 },
+  "steadyWindWorldMs": { "x": 0.0, "y": 0.0, "z": 0.0 },
+  "gust": {
+    "enabled": false,
+    "peakVectorWorldMs": { "x": 0.0, "y": 0.0, "z": 0.0 },
+    "startTimeS": 0.0,
+    "durationS": 2.0,
+    "repeatPeriodS": 0.0
+  }
 }

@@ -1,4 +1,4 @@
-import { computeStillAirDrag } from './aero/aero.ts';
+import { computeAeroForces } from './aero/aero.ts';
 import {
   createInitialBrakesState,
   stepBrakesAndAids,
@@ -173,6 +173,9 @@ export class Step1Simulation {
   stepCount = 0;
   steerActuator = 0; // Rate-limited normalized steer angle [-1..+1]
   staticHoldActive = false;
+  windExposure = 1.0;
+  windOverrideWorldMs: Vec3 | undefined;
+  lastWindWorldMs: Vec3 = vec3(0, 0, 0);
 
   private accumulatorS = 0;
   private readonly telemetryIntervalSteps: number;
@@ -337,12 +340,24 @@ export class Step1Simulation {
     // Gravity on sprung body at its CoM
     this.acc.forceWorld.y -= this.car.mass.sprungMassKg * this.sim.gravityMs2;
 
-    // Step 3: still-air aerodynamic drag (wind/lift/slipstream added in Step 4)
+    // Step 3/4: aerodynamic drag, wind/gusts, side force & yaw moment at centre of pressure, lift
     if (this.aeroConfig) {
-      const fDrag = computeStillAirDrag(this.body.velocity, this.aeroConfig);
-      this.acc.forceWorld.x += fDrag.x;
-      this.acc.forceWorld.y += fDrag.y;
-      this.acc.forceWorld.z += fDrag.z;
+      const aeroRes = computeAeroForces(
+        this.body.velocity,
+        this.body.orientation,
+        this.aeroConfig,
+        this.timeS,
+        this.car.geometry.wheelbaseM,
+        this.windExposure,
+        this.windOverrideWorldMs,
+      );
+      this.acc.forceWorld.x += aeroRes.forceWorld.x;
+      this.acc.forceWorld.y += aeroRes.forceWorld.y;
+      this.acc.forceWorld.z += aeroRes.forceWorld.z;
+      this.acc.torqueWorld.x += aeroRes.torqueWorld.x;
+      this.acc.torqueWorld.y += aeroRes.torqueWorld.y;
+      this.acc.torqueWorld.z += aeroRes.torqueWorld.z;
+      this.lastWindWorldMs = aeroRes.windWorldMs;
     }
 
     // Rate-limited steering actuator (Section 3 step 1)

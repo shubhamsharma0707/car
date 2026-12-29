@@ -17,6 +17,20 @@ export interface AeroConfig {
   gasConstantJkgK: number;
   cd: number;
   frontalAreaM2: number;
+  /** Optional Step 4 crosswind / lift / yaw moment fields (default 0 / disabled => identical to Step 3 still air). */
+  sideAreaM2?: number;
+  sideForceCoeff?: number;
+  clFront?: number;
+  clRear?: number;
+  centreOfPressureBodyM?: Vec3;
+  steadyWindWorldMs?: Vec3;
+  gust?: {
+    enabled: boolean;
+    peakVectorWorldMs: Vec3;
+    startTimeS: number;
+    durationS: number;
+    repeatPeriodS?: number;
+  };
 }
 
 export interface PowertrainConfig {
