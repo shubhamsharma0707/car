@@ -22,6 +22,7 @@
     "src/suspension/**/*.ts",
     "src/tyre/**/*.ts",
     "src/aero/**/*.ts",
+    "src/weather/**/*.ts",
     "src/powertrain/**/*.ts",
     "src/brakes/**/*.ts",
     "src/telemetry/**/*.ts",
