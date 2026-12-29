@@ -3,6 +3,7 @@ export * from './config/types.ts';
 export * from './core/types.ts';
 export * from './core/coupled_solver.ts';
 export * from './surface/ground.ts';
+export * from './surface/roughness.ts';
 export * from './rigid_body/rigid_body.ts';
 export * from './suspension/suspension.ts';
 export * from './tyre/tyre.ts';
