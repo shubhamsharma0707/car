@@ -8,6 +8,7 @@ import {
   loadStep3Configs,
   PlaneGround,
   quatFromAxisAngle,
+  RAD_TO_DEG,
   Step1Simulation,
   vec3,
   WHEEL_IDS,
@@ -107,5 +108,115 @@ describe('Step 3: Aero, Powertrain, Brakes, Aids & Static Hold', () => {
       assert.equal(f.wheels[id].fyN, 0);
     }
     assert.ok(Math.abs(f.position.x) < 1e-4 && Math.abs(f.position.z) < 1e-4);
+  });
+
+  it('ABS ON vs OFF prevents wheel lockup and shortens 100-0 stopping distance', async () => {
+    const { car, simulation, surfaces, tyre, aero, powertrain, brakes } =
+      await loadStep3Configs(CONFIG_DIR);
+    const run = (abs: boolean) => {
+      const sim = new Step1Simulation(car, simulation, new FlatGround(0), undefined, tyre, surfaces, {
+        aero, powertrain, brakes,
+      });
+      sim.setDriverAids({ abs, tc: false, esc: false });
+      sim.spawn({ position: vec3(0, sim.eq.restSprungComHeightM, 0), velocity: vec3(0, 0, 100 / 3.6), initialGear: 0 });
+      sim.setInput({ brake: 1 });
+      let minKappa = 0;
+      let lockedTicks = 0;
+      let stopDist = 0;
+      for (let i = 0; i < 10_000; i++) {
+        sim.stepFixed(false);
+        for (const id of WHEEL_IDS) {
+          if (sim.wheels[id].slipRatio < minKappa) minKappa = sim.wheels[id].slipRatio;
+          if (sim.wheels[id].omegaRadS <= 0.5 && sim.body.velocity.z > 3.0) lockedTicks++;
+        }
+        if (sim.body.velocity.z <= 0.1) { stopDist = sim.body.position.z; break; }
+      }
+      return { stopDist, minKappa, lockedTicks };
+    };
+    const on = run(true);
+    const off = run(false);
+    assert.equal(on.lockedTicks, 0, 'ABS ON should avoid sustained wheel lockup');
+    assert.ok(off.lockedTicks > 1000, 'ABS OFF should lock wheels under full braking');
+    assert.ok(on.stopDist < off.stopDist - 10, `expected ABS ON (${on.stopDist.toFixed(1)} m) << OFF (${off.stopDist.toFixed(1)} m)`);
+  });
+
+  it('TC ON vs OFF cuts engine torque on low grip and prevents runaway wheelspin', async () => {
+    const { car, simulation, tyre, aero, powertrain, brakes } =
+      await loadStep3Configs(CONFIG_DIR);
+    const lowSurf = { defaultSurfaceId: 'wet_test', surfaces: { wet_test: { id: 'wet_test', peakMu: 0.35, rollingResistanceCrr: 0.012 } } };
+    const run = (tc: boolean) => {
+      const sim = new Step1Simulation(car, simulation, new FlatGround(0, 'wet_test'), undefined, tyre, lowSurf, {
+        aero, powertrain, brakes,
+      });
+      sim.setDriverAids({ abs: false, tc, esc: false });
+      sim.spawn({ position: vec3(0, sim.eq.restSprungComHeightM, 0), velocity: vec3(0, 0, 5.0), initialGear: 1 });
+      sim.setInput({ throttle: 1 });
+      let maxRearKappa = 0;
+      let maxCut = 0;
+      for (let i = 0; i < 2000; i++) {
+        sim.stepFixed(false);
+        maxRearKappa = Math.max(maxRearKappa, sim.wheels.RL.slipRatio, sim.wheels.RR.slipRatio);
+        maxCut = Math.max(maxCut, sim.powertrainState!.tcCutFraction);
+      }
+      return { maxRearKappa, maxCut, endKmh: sim.body.velocity.z * 3.6 };
+    };
+    const on = run(true);
+    const off = run(false);
+    assert.ok(on.maxCut > 0.2, `TC ON must cut throttle torque, got maxCut=${on.maxCut}`);
+    assert.ok(on.maxRearKappa < off.maxRearKappa * 0.2, `TC ON (${on.maxRearKappa.toFixed(2)}) must curb wheelspin vs OFF (${off.maxRearKappa.toFixed(2)})`);
+    assert.ok(on.endKmh > off.endKmh, `TC ON (${on.endKmh.toFixed(1)} km/h) should accelerate better on low grip than OFF (${off.endKmh.toFixed(1)} km/h)`);
+  });
+
+  it('ESC ON vs OFF prevents spinout in sine-with-dwell on low grip and brakes correcting wheel', async () => {
+    const { car, simulation, tyre, aero, powertrain, brakes } =
+      await loadStep3Configs(CONFIG_DIR);
+    const lowSurf = { defaultSurfaceId: 'esc_low', surfaces: { esc_low: { id: 'esc_low', peakMu: 0.45, rollingResistanceCrr: 0.012 } } };
+    const swdSteer = (t: number) => {
+      const f = 0.7;
+      const T = 1 / f;
+      const amp = 0.45;
+      if (t < 0.2) return 0;
+      const s = t - 0.2;
+      if (s < 0.75 * T) return amp * Math.sin(2 * Math.PI * f * s);
+      if (s < 0.75 * T + 0.5) return -amp;
+      if (s < T + 0.5) return amp * Math.sin(2 * Math.PI * f * (s - 0.5));
+      return 0;
+    };
+    const run = (esc: boolean) => {
+      const sim = new Step1Simulation(car, simulation, new FlatGround(0, 'esc_low'), undefined, tyre, lowSurf, {
+        aero, powertrain, brakes,
+      });
+      sim.setDriverAids({ abs: true, tc: false, esc });
+      sim.spawn({ position: vec3(0, sim.eq.restSprungComHeightM, 0), velocity: vec3(0, 0, 20), initialGear: 3 });
+      let maxYawRate = 0;
+      let maxBetaDeg = 0;
+      let endBetaDeg = 0;
+      const brakedTicks: Record<string, number> = { FL: 0, FR: 0, RL: 0, RR: 0 };
+      for (let i = 0; i < 4000; i++) {
+        const t = i * sim.dt;
+        sim.setInput({ steer: swdSteer(t), throttle: 0.1 });
+        sim.stepFixed(false);
+        const f = sim.captureTelemetry();
+        const r = Math.abs(f.angularVelocityBody.y);
+        const vHead = Math.atan2(f.velocity.x, f.velocity.z);
+        let beta = (vHead - f.yawRad) * RAD_TO_DEG;
+        while (beta > 180) beta -= 360;
+        while (beta < -180) beta += 360;
+        if (r > maxYawRate) maxYawRate = r;
+        if (Math.abs(beta) > maxBetaDeg) maxBetaDeg = Math.abs(beta);
+        endBetaDeg = beta;
+        for (const id of WHEEL_IDS) {
+          if (sim.brakesState!.escBrakeTorqueNm[id] > 1) brakedTicks[id]!++;
+        }
+      }
+      return { maxYawRate, maxBetaDeg, endBetaDeg, brakedTicks };
+    };
+    const on = run(true);
+    const off = run(false);
+    assert.ok(on.brakedTicks.FL! > 0 && on.brakedTicks.FR! > 0, 'ESC ON must brake both FL and FR to counter opposite yaw errors');
+    assert.equal(off.brakedTicks.FL! + off.brakedTicks.FR! + off.brakedTicks.RL! + off.brakedTicks.RR!, 0);
+    assert.ok(on.maxBetaDeg < 15, `ESC ON should keep sideslip contained (<15°), got ${on.maxBetaDeg.toFixed(1)}°`);
+    assert.ok(off.maxBetaDeg > 60, `ESC OFF should spin out (>60°), got ${off.maxBetaDeg.toFixed(1)}°`);
+    assert.ok(Math.abs(on.endBetaDeg) < 1.0, `ESC ON should recover to straight line, got ${on.endBetaDeg.toFixed(2)}°`);
   });
 });
