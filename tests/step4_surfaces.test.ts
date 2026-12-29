@@ -58,6 +58,16 @@ describe('Step 4a: Multi-surface sampling & split-grip', () => {
     assert.ok(f.position.x < -0.1, `car must pull toward dry right side (-x), got x=${f.position.x.toFixed(3)} m`);
   });
 
+  it('keeps gravel and ice distinct where their z ranges overlap', () => {
+    const provingGround = new SurfaceZoneGround(new FlatGround(0, 'dry_asphalt'), [
+      { xMin: -10, xMax: -2, zMin: 30, zMax: 60, surfaceId: 'gravel' },
+      { xMin: 0, xMax: 10, zMin: 45, zMax: 78, surfaceId: 'ice' },
+    ]);
+    assert.equal(provingGround.surfaceIdAt(-3, 50, 'dry_asphalt'), 'gravel');
+    assert.equal(provingGround.surfaceIdAt(3, 50, 'dry_asphalt'), 'ice');
+    assert.equal(provingGround.surfaceIdAt(-1, 50, 'dry_asphalt'), 'dry_asphalt');
+  });
+
   it('mud slows coasting much faster than dry asphalt via rolling resistance', async () => {
     const { car, simulation, surfaces, tyre, aero, powertrain, brakes } =
       await loadStep3Configs(CONFIG_DIR);
