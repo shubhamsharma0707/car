@@ -1,0 +1,10 @@
+{
+  "ambientTempC": 20,
+  "roadTempC": 22,
+  "waterDepthM": 0.0,
+  "tyrePressureKPa": 220,
+  "treadDepthMm": 8.0,
+  "newTreadDepthMm": 8.0,
+  "minAquaplaningMuFraction": 0.10,
+  "hydroDragCoeff": 950
+}

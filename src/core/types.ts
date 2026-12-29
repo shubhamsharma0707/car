@@ -117,6 +117,8 @@ export interface WheelState {
   pneumaticTrailM: number;
   combinedSlipScale: number;
   muEff: number;
+  waterDepthM: number;
+  aquaplaningFactor: number;
 }
 
 export interface ChassisContactSummary {
@@ -190,6 +192,8 @@ export interface TelemetryFrame {
     pneumaticTrailM: number;
     combinedSlipScale: number;
     muEff: number;
+    waterDepthM: number;
+    aquaplaningFactor: number;
     contactPoint: Vec3;
     contactNormal: Vec3;
   }>;

@@ -8,6 +8,7 @@ export * from './rigid_body/rigid_body.ts';
 export * from './suspension/suspension.ts';
 export * from './tyre/tyre.ts';
 export * from './aero/aero.ts';
+export * from './weather/weather.ts';
 export * from './powertrain/powertrain.ts';
 export * from './brakes/brakes.ts';
 export * from './telemetry/telemetry.ts';

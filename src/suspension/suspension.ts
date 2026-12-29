@@ -181,6 +181,8 @@ export function createInitialWheelStates(
       pneumaticTrailM: 0,
       combinedSlipScale: 1,
       muEff: 0,
+      waterDepthM: 0,
+      aquaplaningFactor: 0,
     };
   };
 

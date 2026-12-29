@@ -249,6 +249,8 @@ export function captureTelemetryFrame(
       pneumaticTrailM: w.pneumaticTrailM,
       combinedSlipScale: w.combinedSlipScale,
       muEff: w.muEff,
+      waterDepthM: w.waterDepthM,
+      aquaplaningFactor: w.aquaplaningFactor,
       contactPoint: { ...w.contactPoint },
       contactNormal: { ...w.contactNormal },
     };

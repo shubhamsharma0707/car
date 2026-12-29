@@ -7,7 +7,7 @@
   "scripts": {
     "typecheck": "tsc --noEmit",
     "build": "tsc -p tsconfig.build.json",
-    "test": "node --experimental-strip-types --test tests/step1.test.ts tests/step2.test.ts tests/step3.test.ts",
+    "test": "node --experimental-strip-types --test tests/step1.test.ts tests/step2.test.ts tests/step3.test.ts tests/step4_surfaces.test.ts tests/step4_roughness.test.ts tests/step4_wind.test.ts tests/step4_water.test.ts",
     "telemetry": "node --experimental-strip-types scripts/run_step1_telemetry.ts",
     "telemetry:step2": "node --experimental-strip-types scripts/run_step2_telemetry.ts",
     "section14": "node --experimental-strip-types scripts/run_step3_section14.ts",

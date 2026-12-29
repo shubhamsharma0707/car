@@ -231,6 +231,17 @@ export interface SurfaceEntryConfig {
   notes?: string;
 }
 
+export interface WeatherConfig {
+  ambientTempC: number;
+  roadTempC: number;
+  waterDepthM: number;
+  tyrePressureKPa: number;
+  treadDepthMm: number;
+  newTreadDepthMm: number;
+  minAquaplaningMuFraction: number;
+  hydroDragCoeff: number;
+}
+
 export interface SurfacesConfig {
   defaultSurfaceId: string;
   surfaces: Record<string, SurfaceEntryConfig>;
@@ -354,4 +365,21 @@ export async function loadStep3Configs(configDir: string): Promise<{
   validatePowertrainConfig(powertrain);
   validateBrakesConfig(brakes);
   return { ...base, aero, powertrain, brakes };
+}
+
+export async function loadStep4Configs(configDir: string): Promise<{
+  simulation: SimulationConfig;
+  car: CarConfig;
+  surfaces: SurfacesConfig;
+  tyre: TyreConfig;
+  aero: AeroConfig;
+  powertrain: PowertrainConfig;
+  brakes: BrakesConfig;
+  weather: WeatherConfig;
+}> {
+  const [base, weather] = await Promise.all([
+    loadStep3Configs(configDir),
+    loadJsonConfig<WeatherConfig>(`${configDir}/weather.json`),
+  ]);
+  return { ...base, weather };
 }

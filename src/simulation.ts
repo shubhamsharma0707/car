@@ -12,7 +12,10 @@ import type {
   SimulationConfig,
   SurfacesConfig,
   TyreConfig,
+  WeatherConfig,
 } from './config/types.ts';
+import { evaluateAquaplaning } from './weather/weather.ts';
+import { SurfaceZoneGround } from './surface/ground.ts';
 import {
   advanceCoupledState,
   computeSprungInertiaDiag,
@@ -106,6 +109,7 @@ export interface Step3Subsystems {
   aero?: AeroConfig;
   powertrain?: PowertrainConfig;
   brakes?: BrakesConfig;
+  weather?: WeatherConfig;
 }
 
 function slerpApprox(a: Quat, b: Quat, alpha: number): Quat {
@@ -154,6 +158,7 @@ export class Step1Simulation {
   readonly aeroConfig: AeroConfig | undefined;
   readonly powertrainConfig: PowertrainConfig | undefined;
   readonly brakesConfig: BrakesConfig | undefined;
+  readonly weatherConfig: WeatherConfig | undefined;
   readonly dt: number;
   readonly eq: EquilibriumInfo;
   readonly wheelGeoms: Record<WheelId, WheelGeometry>;
@@ -208,6 +213,7 @@ export class Step1Simulation {
     this.aeroConfig = step3?.aero;
     this.powertrainConfig = step3?.powertrain;
     this.brakesConfig = step3?.brakes;
+    this.weatherConfig = step3?.weather;
     this.dt = 1 / sim.fixedHz;
     this.ground = ground;
     this.recorder = recorder;
@@ -535,7 +541,41 @@ export class Step1Simulation {
         const vy = dotVec3(vPatch, tLeft);
 
         const surfaceEntry = this.surfacesConfig?.surfaces[w.surfaceId];
-        const surfaceMu = surfaceEntry?.peakMu ?? tyreCfg.basePeakMu;
+        const baseSurfaceMu = surfaceEntry?.peakMu ?? tyreCfg.basePeakMu;
+
+        // Per-wheel water depth: zone override > global weather > surface default film
+        let waterDepthM = surfaceEntry?.defaultWaterDepthM ?? 0;
+        if (this.weatherConfig && this.weatherConfig.waterDepthM > waterDepthM) {
+          waterDepthM = this.weatherConfig.waterDepthM;
+        }
+        if (this.ground instanceof SurfaceZoneGround) {
+          const zoneWater = this.ground.waterDepthAt(w.contactPoint.x, w.contactPoint.z);
+          if (zoneWater !== undefined) waterDepthM = zoneWater;
+        }
+        w.waterDepthM = waterDepthM;
+
+        let surfaceMu = baseSurfaceMu;
+        let waterDragN = 0;
+        w.aquaplaningFactor = 0;
+        if (this.weatherConfig && waterDepthM > 1e-6 && w.grounded && w.normalForceN > 0) {
+          const aq = evaluateAquaplaning(
+            {
+              speedMs: Math.hypot(vx, vy),
+              waterDepthM,
+              pressureKPa: this.weatherConfig.tyrePressureKPa,
+              treadDepthMm: this.weatherConfig.treadDepthMm,
+              newTreadDepthMm: this.weatherConfig.newTreadDepthMm,
+              tyreWidthM: this.car.geometry.wheelWidthM,
+              normalForceN: w.normalForceN,
+              nominalLoadFz0N: tyreCfg.nominalLoadFz0N,
+              macrotextureDrainage: surfaceEntry?.waterDrainageMacrotexture ?? 0.5,
+            },
+            this.weatherConfig,
+          );
+          surfaceMu = baseSurfaceMu * aq.muMultiplier;
+          w.aquaplaningFactor = aq.aquaplaningFactor;
+          waterDragN = aq.waterDragN;
+        }
 
         if (holding && w.grounded && w.normalForceN > 0) {
           w.omegaRadS = 0;
@@ -626,7 +666,8 @@ export class Step1Simulation {
         }
 
         if (w.grounded && w.normalForceN > 0) {
-          const fTyreWorld = addScaledVec3(scaleVec3(tFwd, res.fxN), tLeft, res.fyN);
+          const rrDrag = waterDragN > 0 ? -waterDragN * Math.tanh(vx / 0.5) : 0;
+          const fTyreWorld = addScaledVec3(scaleVec3(tFwd, res.fxN + rrDrag), tLeft, res.fyN);
           wi.extForceWorld.x += fTyreWorld.x;
           wi.extForceWorld.y += fTyreWorld.y;
           wi.extForceWorld.z += fTyreWorld.z;
