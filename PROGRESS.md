@@ -67,10 +67,16 @@ Live drive controls: `W/S` or `↑/↓` throttle/brake, `A/D` or `←/→` steer
 
 - `tsc --noEmit`: **0 errors**
 - `npm run build`: **0 errors** (verified `dist/simulation.js` runs in ESM)
-- `npm test`: **41 / 41 passed** (21 Step 1, 14 Step 2, 6 Step 3)
+- `npm test`: **44 / 44 passed** (21 Step 1, 14 Step 2, 9 Step 3 incl. ABS/TC/ESC ON/OFF)
 - Step 1 highlights: static `2943.0 N/wheel` (neutral/no-pt), `0.25 m` drop monotonic energy loss (`8693 -> 6323 J`), `0.80 m` Hunt-Crossley drop `8.35 g` (`29,099 N` floorpan, `7,924 N` bump stop), speed breaker `5/9/20/36 km/h` = `1.22 / 1.41 / 1.99 / 2.77 g` (`0 N` chassis scrape), rigid kerb `minFL_nz = -0.450` (`4.000 -> 3.772 m/s`), `10%` slope no-tyres `0.976 m/s` (exact theory).
+- Step 3 aids ON vs OFF:
+  - ABS (`100→0` dry): ON `42.65 m` (`0` lock ticks) vs OFF `59.79 m` (`14,912` lock ticks).
+  - TC (WOT `μ=0.35`): ON `maxκ=0.28`, `63.4%` cut, `29.0 km/h` vs OFF `maxκ=5.95`, `23.2 km/h`.
+  - ESC (sine-with-dwell `72 km/h`, `μ=0.45`): ON `max|β|=7.9°`, `endβ=0.0°` (`FL:1197, FR:651, RL:122, RR:51`) vs OFF spinout `max|β|=90.8°`.
+- Benchmark profile (`50k` steps @ 1000 Hz, unoptimised): Step 1 `5.59 µs/step` pure / `7.44 µs` w/ telemetry (`134×` RT); Step 3 `8.32 µs` pure / `10.56 µs` w/ telemetry (`95×` RT). Hotspots: `evaluateSuspensionForces` `4.21 µs`, telemetry/GC `1.85 µs`, `solveCoupledAccelerations` `1.15 µs`, chassis contacts `0.12 µs`. Earlier `20.72 µs` spike was transient CPU/GC noise after chained test runs.
 - Section 14 (`npm run section14`, exact Section 2 specs, no secret tuning):
-  - `[PASS]` 1. Static load per wheel (Gear 1, auto standstill clutch): `2943.0 / 2943.0 / 2943.0 / 2943.0 N` (target `~2940 N`)
+  - `[PASS]` 1a. Static load (Gear 1, brake held): `2943.0 / 2943.0 / 2943.0 / 2943.0 N` (`vz=0.0`, `hold=true`)
+  - `[PASS]` 1b. Static load (Neutral): `2943.0 / 2943.0 / 2943.0 / 2943.0 N` (`pitch=0.000°`)
   - `[PASS]` 2. 0–100 km/h: `9.37 s` (target `7–10 s`)
   - `[PASS]` 3. 100–0 km/h w/ ABS: `42.73 m`, `3.10 s`, disc peak `61 °C` (target `37–45 m`)
   - `[PASS]` 4. Steady cornering: `curv=0.892 g`, `v·r/g=0.906 g`, `sens=0.936 g`, `lim=0.936 g` (target `0.85–1.0 g & <= lim`)
