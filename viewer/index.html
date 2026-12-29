@@ -469,15 +469,29 @@ function drawGround(proj, g, center) {
   const xBase = Math.floor(center[0] / 4) * 4;
   const step = g.type === 'proving' ? 2 : 1;
   const span = g.type === 'proving' ? 28 : 14;
+  const liveRough = mode === 'live' && roughEnabled && liveRoughGround;
+  const roadY = (x, z) => liveRough ? liveRoughGround.heightAt(x, z) : slopeY(z);
   for (let i = -span; i <= span; i += step) {
     const x = xBase + i;
     const col = x === 0 ? '#354866' : (x % 8 === 0 ? '#273142' : '#1b222e');
-    drawLine3D(proj, [x, slopeY(zBase - span), zBase - span], [x, slopeY(zBase + span), zBase + span], col, x === 0 ? 1.5 : 1);
+    if (liveRough) {
+      for (let z = zBase - span; z < zBase + span; z += 1) {
+        drawLine3D(proj, [x, roadY(x, z), z], [x, roadY(x, z + 1), z + 1], col, x === 0 ? 1.5 : 1);
+      }
+    } else {
+      drawLine3D(proj, [x, roadY(x, zBase - span), zBase - span], [x, roadY(x, zBase + span), zBase + span], col, x === 0 ? 1.5 : 1);
+    }
   }
   for (let k = -span; k <= span; k += step) {
     const z = zBase + k;
     const col = z === 0 ? '#354866' : (z % 8 === 0 ? '#273142' : '#1b222e');
-    drawLine3D(proj, [xBase - span, slopeY(z), z], [xBase + span, slopeY(z), z], col, z === 0 ? 1.5 : 1);
+    if (liveRough) {
+      for (let x = xBase - span; x < xBase + span; x += 1) {
+        drawLine3D(proj, [x, roadY(x, z), z], [x + 1, roadY(x + 1, z), z], col, z === 0 ? 1.5 : 1);
+      }
+    } else {
+      drawLine3D(proj, [xBase - span, roadY(xBase - span, z), z], [xBase + span, roadY(xBase + span, z), z], col, z === 0 ? 1.5 : 1);
+    }
   }
   if (g.type === 'kerb') drawKerb(proj, g);
   if (g.type === 'proving' && g.kerb && !roughEnabled) drawKerb(proj, g.kerb);
